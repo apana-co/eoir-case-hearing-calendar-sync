@@ -19,8 +19,40 @@
     <meta property="og:url" content="https://eoirapp.com/" />
     <meta property="og:site_name" content="EOIR Case Hearings Calendar Sync" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://eoirapp.com/ext-icon.png" />
-    <meta property="og:image:alt" content="EOIR Case Hearings Calendar Sync icon" />
+    <meta property="og:image" content="https://eoirapp.com/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Your EOIR hearings, in your firm's calendar: a sample hearing shown as a calendar event"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "EOIR Case Hearings Calendar Sync",
+        "description": "A Chrome extension that copies hearings from the EOIR case portal into Google Calendar or Outlook.",
+        "url": "https://eoirapp.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Google Chrome",
+        "downloadUrl": "https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj",
+        "publisher": { "@type": "Organization", "name": "Apana", "url": "https://apana.co/" },
+        "offers": {
+          "@type": "Offer",
+          "price": "99.00",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "99.00",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "MONTH"
+          }
+        }
+      }
+    </script>
 
     <link rel="icon" href="./ext-icon.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -564,7 +596,7 @@
               href="https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj"
               >Add to Chrome</a
             >
-            <span>Works with Google Calendar and Outlook</span>
+            <span>Works with Google Calendar and Outlook.<br />$99 a month.</span>
           </div>
         </div>
 
@@ -668,7 +700,7 @@ Judge: Sample Judge</p>
           <li>Google Chrome on a computer</li>
           <li>An EOIR case portal account with your hearings</li>
           <li>A Google Calendar or Outlook account</li>
-          <li>A monthly subscription, billed through Stripe</li>
+          <li>A subscription: $99 a month, billed monthly through Stripe, plus any sales tax</li>
         </ul>
       </section>
 
