@@ -3,160 +3,708 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EOIR Case Hearing Calendar Sync Extension</title>
+    <title>EOIR Case Hearings Calendar Sync: your EOIR hearings in Google Calendar or Outlook</title>
     <meta
       name="description"
-      content="The EOIR Case Hearing Calendar Sync Chrome Extension"
+      content="A Chrome extension that copies your hearings from the EOIR case portal into Google Calendar or Outlook: six months of hearings, every case, in one click."
     />
-    <link
-      rel="canonical"
-      href="https://eoirapp.com/"
-    />
+    <link rel="canonical" href="https://eoirapp.com/" />
 
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="EOIR Case Hearing Calendar Sync Extension"
-    />
+    <meta property="og:title" content="EOIR Case Hearings Calendar Sync" />
     <meta
       property="og:description"
-      content="The EOIR Case Hearing Calendar Sync Chrome Extension"
+      content="Copy your EOIR hearings into Google Calendar or Outlook in one click."
     />
-    <meta
-      property="og:url"
-      content="https://eoirapp.com/"
-    />
-    <meta property="og:site_name" content="Apana" />
+    <meta property="og:url" content="https://eoirapp.com/" />
+    <meta property="og:site_name" content="EOIR Case Hearings Calendar Sync" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://eoirapp.com/ext-icon.png" />
-    <meta
-      property="og:image:alt"
-      content="EOIR Case Hearing Calendar Sync Extension logo icon"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="128" />
-    <meta property="og:image:height" content="128" />
+    <meta property="og:image:alt" content="EOIR Case Hearings Calendar Sync icon" />
 
-    <link rel="icon" href="https://apana.co/icon.svg" type="image/svg+xml" />
-    <style>
-      :root {
-        --font-family: ui-sans-serif, system-ui, -apple-system,
-          "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial",
-          "Noto Sans", sans-serif;
-        --black: #101214;
-        --white: #f8f9fa;
-        --bg: var(--white);
-        --fg: var(--black);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: var(--black);
-          --fg: var(--white);
-        }
-      }
-      *,
-      ::before,
-      ::after {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        font-family: var(--font-family);
-        background-color: var(--bg);
-        color: var(--fg);
-        line-height: 1.5;
-      }
-      body {
-        line-height: inherit;
-        margin: 0;
-      }
-    </style>
-    <link rel="stylesheet" href="https://apana.co/styles.css" />
+    <link rel="icon" href="./ext-icon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://apana.co/case-cal-sync-ext-payment-success/index.css"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap"
     />
-    <link rel="stylesheet" href="./index.css" />
+
+    <style>
+      :root {
+        --ink: #1d2a44;
+        --ink-soft: #4b5670;
+        --paper: #ffffff;
+        --pad: #f7e584;
+        --pad-rule: rgba(52, 98, 160, 0.2);
+        --margin-red: rgba(204, 64, 56, 0.55);
+        --line: #dfe3ea;
+        --event: #2f63c8;
+        --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible",
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --wrap: 68rem;
+        --gutter: clamp(1.25rem, 4vw, 2.5rem);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 1.125rem;
+        line-height: 1.6;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      dl,
+      dd {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      h1,
+      h2 {
+        text-wrap: balance;
+      }
+
+      p,
+      dd,
+      li {
+        text-wrap: pretty;
+      }
+
+      a:focus-visible,
+      .button:focus-visible {
+        outline: 3px solid var(--event);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      .wrap {
+        max-width: var(--wrap);
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.75rem 1.4rem;
+        background: var(--ink);
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 6px;
+        line-height: 1.2;
+      }
+
+      .button:hover {
+        background: #2c3d60;
+      }
+
+      /* Header */
+
+      .site-header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+        text-decoration: none;
+        line-height: 1.25;
+      }
+
+      .brand img {
+        width: 32px;
+        height: 32px;
+        flex: none;
+      }
+
+      .site-header .button {
+        padding: 0.55rem 1rem;
+        font-size: 1rem;
+        flex: none;
+      }
+
+      /* Hero: a legal pad */
+
+      .pad {
+        background-color: var(--pad);
+        background-image: linear-gradient(
+            to right,
+            transparent 3.5rem,
+            var(--margin-red) 3.5rem,
+            var(--margin-red) calc(3.5rem + 1px),
+            transparent calc(3.5rem + 1px),
+            transparent calc(3.5rem + 4px),
+            var(--margin-red) calc(3.5rem + 4px),
+            var(--margin-red) calc(3.5rem + 5px),
+            transparent calc(3.5rem + 5px)
+          ),
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 1.95rem,
+            var(--pad-rule) 1.95rem,
+            var(--pad-rule) 2rem
+          );
+        border-top: 1px solid rgba(29, 42, 68, 0.12);
+        border-bottom: 1px solid rgba(29, 42, 68, 0.12);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+        gap: clamp(2rem, 5vw, 4.5rem);
+        align-items: center;
+        padding-top: clamp(3rem, 7vw, 5.5rem);
+        padding-bottom: clamp(3rem, 7vw, 5.5rem);
+        /* Clear the red margin lines only when the page is narrow enough to reach them */
+        padding-left: max(
+          var(--gutter),
+          min(5.25rem, calc(5.25rem - (100vw - var(--wrap)) / 2))
+        );
+      }
+
+      .hero h1 {
+        font-size: clamp(2.25rem, 5.2vw, 3.6rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+        max-width: 14ch;
+      }
+
+      .hero .lede {
+        margin-top: 1.25rem;
+        font-size: 1.25rem;
+        max-width: 34ch;
+      }
+
+      .hero .actions {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+      }
+
+      .hero .actions span {
+        color: var(--ink-soft);
+        font-size: 1rem;
+      }
+
+      /* The sample: portal row becomes a calendar event */
+
+      .sample {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0;
+      }
+
+      .sample figcaption,
+      .sample .where {
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      .portal-row {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        gap: 0.25rem 1rem;
+        padding: 0.8rem 1rem;
+        background: #fffdf3;
+        border: 1px solid rgba(29, 42, 68, 0.25);
+        border-radius: 4px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+      }
+
+      .portal-row .name {
+        grid-column: 1 / -1;
+        font-weight: 700;
+      }
+
+      .click {
+        justify-self: start;
+        margin: 0.5rem 0 0.5rem 1rem;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        background: #fff;
+        font-size: 0.9rem;
+        font-weight: 700;
+        position: relative;
+      }
+
+      .click::before,
+      .click::after {
+        content: "";
+        position: absolute;
+        left: 1.25rem;
+        width: 1px;
+        height: 0.5rem;
+        background: var(--ink);
+      }
+
+      .click::before {
+        bottom: 100%;
+      }
+
+      .click::after {
+        top: 100%;
+      }
+
+      .event {
+        background: #fff;
+        border-radius: 6px;
+        border-left: 6px solid var(--event);
+        box-shadow: 0 1px 0 rgba(29, 42, 68, 0.12),
+          0 8px 24px -12px rgba(29, 42, 68, 0.35);
+        padding: 1rem 1.15rem 1.1rem;
+        font-size: 0.95rem;
+        line-height: 1.45;
+      }
+
+      .event h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .event .when,
+      .event .loc {
+        color: var(--ink-soft);
+        margin-top: 0.2rem;
+      }
+
+      .event .notes {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--line);
+        white-space: pre-line;
+      }
+
+      .sample .disclaimer {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .event {
+          animation: land 0.6s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        @keyframes land {
+          from {
+            opacity: 0;
+            transform: translateY(-0.75rem);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      }
+
+      /* Sections */
+
+      main section {
+        padding-top: clamp(2.5rem, 5vw, 3.5rem);
+      }
+
+      main section + section {
+        border-top: 1px solid var(--line);
+        margin-top: clamp(2.5rem, 5vw, 3.5rem);
+      }
+
+      h2 {
+        font-size: clamp(1.6rem, 3vw, 2rem);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+        gap: 1.5rem clamp(2rem, 5vw, 4rem);
+        align-items: start;
+      }
+
+      .split > p,
+      .split > div > p {
+        max-width: 60ch;
+      }
+
+      .split > div > p + p {
+        margin-top: 1rem;
+      }
+
+      /* How it works: a real sequence, so it is numbered */
+
+      .steps {
+        list-style: none;
+        padding: 0;
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem clamp(1.5rem, 4vw, 3rem);
+        counter-reset: step;
+      }
+
+      .steps li {
+        counter-increment: step;
+        border-top: 3px solid var(--ink);
+        padding-top: 1rem;
+      }
+
+      .steps li::before {
+        content: counter(step);
+        display: block;
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.75rem;
+      }
+
+      .steps h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 0.4rem;
+      }
+
+      .steps p {
+        color: var(--ink-soft);
+      }
+
+      .after-steps {
+        margin-top: 2rem;
+        max-width: 60ch;
+      }
+
+      /* Event contents */
+
+      .fields {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.9rem 1.5rem;
+      }
+
+      .fields dt {
+        font-weight: 700;
+      }
+
+      .fields dd {
+        color: var(--ink-soft);
+      }
+
+      /* Requirements */
+
+      .needs {
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .needs li::marker {
+        color: var(--event);
+      }
+
+      /* Closing */
+
+      .closing {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .closing p {
+        margin-top: 0.5rem;
+        color: var(--ink-soft);
+      }
+
+      .site-footer {
+        margin-top: clamp(3rem, 7vw, 5rem);
+        border-top: 1px solid var(--line);
+        padding: 2rem 0 3rem;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      .site-footer p + p {
+        margin-top: 0.6rem;
+      }
+
+      .site-footer p {
+        max-width: 70ch;
+      }
+
+      .site-footer nav {
+        margin-top: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+
+      /* Narrow screens */
+
+      @media (max-width: 52rem) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .steps {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 40rem) {
+        body {
+          font-size: 1.0625rem;
+        }
+
+        .pad {
+          background-image: linear-gradient(
+              to right,
+              transparent 0.9rem,
+              var(--margin-red) 0.9rem,
+              var(--margin-red) calc(0.9rem + 1px),
+              transparent calc(0.9rem + 1px),
+              transparent calc(0.9rem + 4px),
+              var(--margin-red) calc(0.9rem + 4px),
+              var(--margin-red) calc(0.9rem + 5px),
+              transparent calc(0.9rem + 5px)
+            ),
+            repeating-linear-gradient(
+              to bottom,
+              transparent 0,
+              transparent 1.95rem,
+              var(--pad-rule) 1.95rem,
+              var(--pad-rule) 2rem
+            );
+        }
+
+        .hero {
+          padding-left: 2rem;
+        }
+
+        .site-header .brand span {
+          font-size: 0.95rem;
+        }
+
+        .fields {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.15rem;
+        }
+
+        .fields dd + dt {
+          margin-top: 0.8rem;
+        }
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <header>
-        <h1>
-          <strong>EOIR Case Hearings</strong>
-          <br />
-          <span>Calendar Sync Extension</span>
-        </h1>
-      </header>
-      <section>
-        <div id="container">
-          <div class="rods"></div>
-          <div class="center">
-            <a
-              href="https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj?utm_source=item-share-cb"
-              id="install"
-              >Install</a
-            >
-          </div>
-          <div class="rods"></div>
-        </div>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="./ext-icon.png" alt="" width="32" height="32" />
+          <span>EOIR Case Hearings Calendar Sync</span>
+        </a>
+        <a
+          class="button"
+          href="https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj"
+          >Add to Chrome</a
+        >
+      </div>
+    </header>
+
+    <div class="pad">
+      <div class="wrap hero">
         <div>
-          <p class="headline">
-            <span>Sync case hearings</span>
-            <span>to your calendar</span>
+          <h1>Your EOIR hearings, in your firm's calendar.</h1>
+          <p class="lede">
+            A Chrome extension that copies every hearing from the EOIR case
+            portal into Google Calendar or Outlook. Six months ahead, every
+            case, one click.
+          </p>
+          <div class="actions">
+            <a
+              class="button"
+              href="https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj"
+              >Add to Chrome</a
+            >
+            <span>Works with Google Calendar and Outlook</span>
+          </div>
+        </div>
+
+        <figure class="sample" aria-label="Example: a hearing in the EOIR case portal becomes a calendar event">
+          <figcaption>In the EOIR case portal</figcaption>
+          <div class="portal-row">
+            <span>Thu, Mar 4</span>
+            <span>8:30 AM</span>
+            <span>Master</span>
+            <span class="name">000-123-456 &nbsp;SAMPLE CLIENT</span>
+          </div>
+          <div class="click" aria-hidden="true">Sync with your Google Calendar</div>
+          <p class="where">In your calendar, under "EOIR Case Hearings"</p>
+          <div class="event">
+            <h3>Master Hearing: 000-123-456 SAMPLE CLIENT</h3>
+            <p class="when">Thursday, March 4, 8:30 AM</p>
+            <p class="loc">Immigration Court, San Francisco, CA</p>
+            <p class="notes">Master Hearing
+A#: 000-123-456
+Name: SAMPLE CLIENT
+Judge: Sample Judge</p>
+          </div>
+          <p class="disclaimer">Sample hearing. Not real case data.</p>
+        </figure>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <section aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Add it to Chrome and sign in</h3>
+            <p>
+              Sign in with the Google or Microsoft account whose calendar you
+              want to use, then start your subscription.
+            </p>
+          </li>
+          <li>
+            <h3>Open your EOIR hearings</h3>
+            <p>
+              Log in to the EOIR case portal as you normally do and go to your
+              hearings calendar.
+            </p>
+          </li>
+          <li>
+            <h3>Click sync</h3>
+            <p>
+              A sync button appears on the page. Click it and wait about a
+              minute while it reads the current month and the next five.
+            </p>
+          </li>
+        </ol>
+        <p class="after-steps">
+          Run it again whenever you like; once a week suits most firms. Each
+          sync replaces the upcoming hearings from your last sync with what the
+          portal shows now, so rescheduled hearings don't leave old events
+          behind.
+        </p>
+      </section>
+
+      <section aria-labelledby="event" class="split">
+        <h2 id="event">What each event shows</h2>
+        <dl class="fields">
+          <dt>Title</dt>
+          <dd>Hearing type, A-Number and client name, so you can scan a day at a glance.</dd>
+          <dt>Time</dt>
+          <dd>The hearing time, set in the court's time zone.</dd>
+          <dt>Location</dt>
+          <dd>The court's address from the portal.</dd>
+          <dt>Notes</dt>
+          <dd>Hearing type, A-Number, client name and immigration judge.</dd>
+          <dt>Calendar</dt>
+          <dd>
+            Hearings go into their own calendar named "EOIR Case Hearings",
+            separate from your other appointments. Share it with your staff
+            the way you share any calendar.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="privacy" class="split">
+        <h2 id="privacy">Where your client data goes</h2>
+        <div>
+          <p>
+            Hearing details go straight from your browser to your own Google
+            or Microsoft calendar. They never pass through our servers.
+          </p>
+          <p>
+            Our server answers one question: does this account have an active
+            subscription? Payments are handled by Stripe. Read the
+            <a href="https://apana.co/case-cal-sync-ext-privacy-policy/">privacy policy</a>
+            for the details.
           </p>
         </div>
-        <article>
+      </section>
+
+      <section aria-labelledby="needs" class="split">
+        <h2 id="needs">What you need</h2>
+        <ul class="needs">
+          <li>Google Chrome on a computer</li>
+          <li>An EOIR case portal account with your hearings</li>
+          <li>A Google Calendar or Outlook account</li>
+          <li>A monthly subscription, billed through Stripe</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="start" class="closing">
+        <div>
+          <h2 id="start">Stop retyping hearings.</h2>
           <p>
-            Smoothly keep your law firm's work calendar in sync with your EOIR
-            case hearings.
+            Questions or help with setup?
+            <a href="https://apana.co/contact/">Contact us</a>.
           </p>
-          <p>After setting up your account, simply:</p>
-          <ul>
-            <li>Log into your DOJ account,</li>
-            <li>Go to your EOIR case hearing calendar,</li>
-            <li>Run the extension,</li>
-            <li>And sit back while it syncs.</li>
-          </ul>
-          <p>
-            The extension will grab all the information for all your cases for
-            the next 6 months and create the events in your Google or Outlook
-            calendar.
-          </p>
-          <p>
-            Run this once a month, once a week, or on any schedule works best
-            for your law firm's workflow and scope.
-          </p>
-          <p>
-            <strong>Save hours</strong> of time every week/month with this
-            extension.
-            <br />
-            <strong>Sync hundreds of case hearing events</strong> in just a
-            matter of seconds or minutes, depending on the scale of your firm.
-          </p>
-          <p>
-            Ensure 100% accuracy of information with this systematized,
-            automated process that can eliminate the risks of human errors and
-            mistakes. Rest assured that your information is correctly copied
-            from the source of truth.
-          </p>
-          <p>
-            If you (and everyone at your law firm) are tired of trying to
-            manually keep your office calendars up to date with the EOIR case
-            hearings' calendar, then this is the perfect solution for you.
-          </p>
-          <p>
-            This extension integrates seamlessly with your office's preferred
-            calendar provider, whether you use the Google Calendar or Outlook
-            Calendar platform.
-          </p>
-          <hr />
-          <p class="center">
-            <a href="https://apana.co/case-cal-sync-ext-privacy-policy/" target="_blank">
-              Privacy Policy
-            </a>
-          </p>
-        </article>
+        </div>
+        <a
+          class="button"
+          href="https://chromewebstore.google.com/detail/fbbnmgimfmohgbnakolhgbdbidfofekj"
+          >Add to Chrome</a
+        >
       </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          EOIR Case Hearings Calendar Sync is made by
+          <a href="https://apana.co/">Apana</a>. It is not affiliated with the
+          Executive Office for Immigration Review or the U.S. Department of
+          Justice.
+        </p>
+        <p>
+          The EOIR case portal remains the official record of your hearings.
+          Check any hearing that matters against the portal.
+        </p>
+        <nav aria-label="Footer">
+          <a href="https://apana.co/case-cal-sync-ext-privacy-policy/">Privacy policy</a>
+          <a href="https://apana.co/contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>
